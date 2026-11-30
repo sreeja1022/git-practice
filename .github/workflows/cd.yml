@@ -26,8 +26,19 @@ jobs:
           sed "s/REPLACE_TAG/${{ github.event.workflow_run.head_sha }}/g" \
             k8s/deployment.yaml > /tmp/git-practice-deployment.yaml
 
+      - name: Create Kubernetes Secret
+        env:
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+        run: |
+          set -o pipefail
+          test -n "$APP_SECRET" || exit 1
+          sudo kubectl create secret generic git-practice-secret \
+            --from-literal=APP_SECRET="$APP_SECRET" \
+            --dry-run=client -o yaml | sudo kubectl apply -f -
+
       - name: Deploy to Kubernetes
         run: |
+          sudo kubectl apply -f k8s/configmap.yaml
           sudo kubectl apply -f k8s/service.yaml
           sudo kubectl apply -f /tmp/git-practice-deployment.yaml
 
