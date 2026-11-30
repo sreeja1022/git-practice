@@ -15,6 +15,11 @@ spec:
       containers:
         - name: git-practice
           image: sk1432/git-practice:REPLACE_TAG
+          envFrom:
+            - configMapRef:
+                name: git-practice-config
+            - secretRef:
+                name: git-practice-secret
           ports:
             - containerPort: 8080
           readinessProbe:
